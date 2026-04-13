@@ -32,7 +32,8 @@
   </asset>
 
   <worldbody>
-    <body name="base_link">
+    <body name="base_link" pos="0 0 0.56">
+      <freejoint name="base_free_joint"/>
       <inertial pos="-0.00018054 3.212e-09 0.024511" quat="0.50457 0.503786 -0.496176 0.495397" mass="3.0411" diaginertia="0.00292437 0.00265903 0.0026091"/>
       <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.89804 0.91765 0.92941 1" mesh="base_link"/>
       <geom size="0.043 0.033" pos="0 0 0.083" type="cylinder" rgba="0.89804 0.91765 0.92941 1"/>
