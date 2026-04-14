@@ -101,8 +101,9 @@ class GeneralMotionRetargeting:
             self.ik_limits.append(mink.VelocityLimit(self.model, VELOCITY_LIMITS)) 
             
         self.setup_retarget_configuration()
-        
+
         self.ground_offset = 0.0
+        self._prev_quats = {}  # for quaternion continuity in offset_human_data
 
     def setup_retarget_configuration(self):
         self.configuration = mink.Configuration(self.model)
@@ -273,14 +274,19 @@ class GeneralMotionRetargeting:
             offset_human_data[body_name] = [pos, quat]
             # apply rotation offset first
             updated_quat = (R.from_quat(quat, scalar_first=True) * rot_offsets[body_name]).as_quat(scalar_first=True)
+            # Fix quaternion sign to stay consistent with previous frame
+            if body_name in self._prev_quats:
+                if np.dot(updated_quat, self._prev_quats[body_name]) < 0:
+                    updated_quat = -updated_quat
+            self._prev_quats[body_name] = updated_quat
             offset_human_data[body_name][1] = updated_quat
-            
+
             local_offset = pos_offsets[body_name]
             # compute the global position offset using the updated rotation
             global_pos_offset = R.from_quat(updated_quat, scalar_first=True).apply(local_offset)
-            
+
             offset_human_data[body_name][0] = pos + global_pos_offset
-           
+
         return offset_human_data
             
     def offset_human_data_to_ground(self, human_data):
